@@ -1,0 +1,17 @@
+{
+	"luci-app-portainer": {
+		"description": "Grant access to Portainer configuration",
+		"read": {
+			"ubus": {
+				"luci.portainer": [ "status", "log" ]
+			},
+			"uci": [ "portainer" ]
+		},
+		"write": {
+			"ubus": {
+				"luci.portainer": [ "action" ]
+			},
+			"uci": [ "portainer" ]
+		}
+	}
+}

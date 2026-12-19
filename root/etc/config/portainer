@@ -1,0 +1,9 @@
+
+config portainer 'main'
+	option enabled '0'
+	option image 'portainer/portainer-ce:lts'
+	option http_port '9000'
+	option https_port '9443'
+	option data 'portainer_data'
+	option container_name 'portainer'
+	option docker_sock '/var/run/docker.sock'

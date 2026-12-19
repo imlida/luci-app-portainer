@@ -1,0 +1,414 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:180
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:203
+msgid "(version %s)"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:248
+msgid "A container named \"%s\" already exists, but it was not created here. Remove that container or choose another container name in the advanced settings."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:443
+msgid "Additional command line arguments for Portainer, one per entry, for example \"--log-level=DEBUG\"."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:355
+msgid "Advanced Settings"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:47
+msgid "Another operation is in progress, please try again later."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:97
+msgid "Applying settings…"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:366
+msgid "Business Edition, license key required"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:126
+msgid "Cancel"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:90
+msgid "Clear operation log"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:363
+msgid "Community Edition, long-term support"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:364
+msgid "Community Edition, short-term support"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:94
+msgid "Container log"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:426
+msgid "Container name"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:134
+msgid "Continue"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:295
+msgid "Create container"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:401
+msgid "Data storage"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:186
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:189
+msgid "Disabled"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:182
+msgid "Docker"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:362
+msgid "Docker image to run. If Docker Hub cannot be reached, configure a registry mirror for dockerd or enter an image from a mirror registry."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:168
+msgid "Docker is not installed. Install the \"docker\" and \"dockerd\" packages first."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:270
+msgid "Docker reported: %s"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:434
+msgid "Docker socket"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:403
+msgid "Docker volume"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:301
+msgid "Download the latest version of \"%s\" and recreate the container if a newer version is found? Portainer is unavailable for a moment, its data is kept."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:395
+msgid "Edge agent port"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:379
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:390
+msgid "Either the HTTP or the HTTPS port must be set."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:357
+msgid "Enable"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:442
+msgid "Extra arguments"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:354
+msgid "General Settings"
+msgstr ""
+
+#: applications/luci-app-portainer/root/usr/share/rpcd/acl.d/luci-app-portainer.json:3
+msgid "Grant access to Portainer configuration"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:373
+msgid "HTTP port"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:384
+msgid "HTTPS port"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:211
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:361
+msgid "Image"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:416
+msgid "Initial administrator password"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:57
+msgid "Invalid request."
+msgstr ""
+
+#: applications/luci-app-portainer/root/usr/share/luci/menu.d/luci-app-portainer.json:24
+msgid "Log"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:83
+msgid "Messages from creating, updating and controlling the Portainer container."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:192
+msgid "Name conflict"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:427
+msgid "Name of the Docker container. A container with this name that was not created here is never modified."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:189
+msgid "Not created"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:166
+msgid "Not installed"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:172
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:186
+msgid "Not running"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:208
+msgid "Not started"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:235
+msgid "Open web interface"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:55
+msgid "Operation failed."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:55
+msgid "Operation failed: %s"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:81
+msgid "Operation log"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:417
+msgid "Optional. When Portainer starts for the first time, the administrator account \"admin\" is created with this password, so the web interface can be used right away. Ignored once an administrator exists; change the password in Portainer afterwards."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:435
+msgid "Path of the Docker daemon socket. It is mounted into the container so that Portainer can manage this Docker host."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:198
+msgid "Paused"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:370
+msgid "Please enter a valid image name."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:413
+msgid "Please enter a volume name (letters, digits, \"_\", \".\" and \"-\") or an absolute path."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:439
+msgid "Please enter an absolute path."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:431
+msgid "Please enter at least 2 characters: letters, digits, \"_\", \".\" and \"-\"."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:396
+msgid "Port of the tunnel server for Portainer Edge agents (container port 8000). Only needed to manage remote Edge environments, leave empty to disable."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:374
+msgid "Port on this device for the web interface over HTTP (container port 9000). Leave empty to disable."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:385
+msgid "Port on this device for the web interface over HTTPS with a self-signed certificate (container port 9443). Leave empty to disable."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:210
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:338
+#: applications/luci-app-portainer/root/usr/share/luci/menu.d/luci-app-portainer.json:3
+msgid "Portainer"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:76
+msgid "Portainer Log"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:261
+msgid "Portainer has locked itself because no administrator account was created within 5 minutes after the start. Restart it and create the account in time, or set an initial administrator password below."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:339
+msgid "Portainer is a web interface for managing Docker containers, images, volumes and networks. This page runs Portainer CE as a container on this device and keeps it in line with the settings below."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:252
+msgid "Portainer is waiting for the administrator account. Open the web interface and create it within 5 minutes after the start, otherwise Portainer locks itself for security reasons."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:266
+msgid "Portainer keeps exiting and is being restarted by Docker. Check the <a href=\"%s\">container log</a> for the cause."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:88
+msgid "Pulling the image…"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:86
+msgid "Pulling the image… (%d/%d layers)"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:305
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:306
+msgid "Recreate container"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:95
+msgid "Recreating the container…"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:307
+msgid "Remove the Portainer container and create it again from the current settings? Portainer data is kept."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:108
+msgid "Request failed: %s"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:288
+msgid "Restart"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:195
+msgid "Restarting"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:358
+msgid "Run Portainer and start it again after a reboot. The image is downloaded on first use, which can take a few minutes."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:180
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:201
+msgid "Running"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:352
+#: applications/luci-app-portainer/root/usr/share/luci/menu.d/luci-app-portainer.json:15
+msgid "Settings"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:292
+msgid "Start"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:177
+msgid "Start Docker"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:347
+msgid "Status"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:289
+msgid "Stop"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:208
+msgid "Stopped"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:174
+msgid "The Docker daemon is not running, so Portainer cannot run either."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:49
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:52
+msgid "The Docker daemon is not running."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:51
+msgid "The Portainer container does not exist."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:52
+msgid "The container does not exist."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:278
+msgid "The container does not match the saved settings. Check the <a href=\"%s\">log</a> for errors, or recreate the container."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:282
+msgid "The container has not been created yet. Check the <a href=\"%s\">log</a> for errors, or create it now."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:53
+msgid "The container was not created by this application and is left untouched."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:96
+msgid "The last 300 lines written by Portainer."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:78
+msgid "The logs refresh every 5 seconds."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:421
+msgid "The password must be at least 12 characters long."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:411
+msgid "The path must not contain \":\" or \",\"."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:68
+msgid "This port is already used by another setting."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:255
+msgid "Time left: %s."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:160
+msgid "Unable to query the status: %s"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:205
+msgid "Up %s"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:299
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:300
+msgid "Update image"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:93
+msgid "Updating Portainer…"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:82
+msgid "Waiting for the Docker daemon…"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:223
+msgid "Web interface"
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:402
+msgid "Where Portainer keeps its database: the name of a Docker volume, or the absolute path of a directory on this device. Existing data is not moved when this is changed."
+msgstr ""
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:404
+msgid "directory on this device"
+msgstr ""

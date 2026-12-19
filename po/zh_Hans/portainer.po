@@ -1,0 +1,420 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: luci-app-portainer\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:180
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:203
+msgid "(version %s)"
+msgstr "（版本 %s）"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:248
+msgid "A container named \"%s\" already exists, but it was not created here. Remove that container or choose another container name in the advanced settings."
+msgstr "已存在名为“%s”的容器，但它不是由本插件创建的。请删除该容器，或在高级设置中更换容器名称。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:443
+msgid "Additional command line arguments for Portainer, one per entry, for example \"--log-level=DEBUG\"."
+msgstr "传递给 Portainer 的额外命令行参数，每项一个，例如“--log-level=DEBUG”。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:355
+msgid "Advanced Settings"
+msgstr "高级设置"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:47
+msgid "Another operation is in progress, please try again later."
+msgstr "另一个操作正在进行中，请稍后再试。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:97
+msgid "Applying settings…"
+msgstr "正在应用设置…"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:366
+msgid "Business Edition, license key required"
+msgstr "商业版，需要许可证密钥"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:126
+msgid "Cancel"
+msgstr "取消"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:90
+msgid "Clear operation log"
+msgstr "清空操作日志"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:363
+msgid "Community Edition, long-term support"
+msgstr "社区版，长期支持"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:364
+msgid "Community Edition, short-term support"
+msgstr "社区版，短期支持"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:94
+msgid "Container log"
+msgstr "容器日志"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:426
+msgid "Container name"
+msgstr "容器名称"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:134
+msgid "Continue"
+msgstr "继续"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:295
+msgid "Create container"
+msgstr "创建容器"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:401
+msgid "Data storage"
+msgstr "数据存储"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:186
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:189
+msgid "Disabled"
+msgstr "已禁用"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:182
+msgid "Docker"
+msgstr "Docker"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:362
+msgid "Docker image to run. If Docker Hub cannot be reached, configure a registry mirror for dockerd or enter an image from a mirror registry."
+msgstr "要运行的 Docker 镜像。如果无法访问 Docker Hub，请为 dockerd 配置镜像加速器（registry mirror），或填写镜像仓库中的镜像地址。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:168
+msgid "Docker is not installed. Install the \"docker\" and \"dockerd\" packages first."
+msgstr "未安装 Docker，请先安装“docker”和“dockerd”软件包。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:270
+msgid "Docker reported: %s"
+msgstr "Docker 报告：%s"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:434
+msgid "Docker socket"
+msgstr "Docker 套接字"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:403
+msgid "Docker volume"
+msgstr "Docker 卷"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:301
+msgid "Download the latest version of \"%s\" and recreate the container if a newer version is found? Portainer is unavailable for a moment, its data is kept."
+msgstr "下载“%s”的最新版本，并在发现新版本时重建容器吗？Portainer 会短暂不可用，数据将会保留。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:395
+msgid "Edge agent port"
+msgstr "Edge 代理端口"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:379
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:390
+msgid "Either the HTTP or the HTTPS port must be set."
+msgstr "必须至少设置 HTTP 端口或 HTTPS 端口之一。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:357
+msgid "Enable"
+msgstr "启用"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:442
+msgid "Extra arguments"
+msgstr "额外参数"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:354
+msgid "General Settings"
+msgstr "基本设置"
+
+#: applications/luci-app-portainer/root/usr/share/rpcd/acl.d/luci-app-portainer.json:3
+msgid "Grant access to Portainer configuration"
+msgstr "授予访问 Portainer 配置的权限"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:373
+msgid "HTTP port"
+msgstr "HTTP 端口"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:384
+msgid "HTTPS port"
+msgstr "HTTPS 端口"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:211
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:361
+msgid "Image"
+msgstr "镜像"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:416
+msgid "Initial administrator password"
+msgstr "初始管理员密码"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:57
+msgid "Invalid request."
+msgstr "无效的请求。"
+
+#: applications/luci-app-portainer/root/usr/share/luci/menu.d/luci-app-portainer.json:24
+msgid "Log"
+msgstr "日志"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:83
+msgid "Messages from creating, updating and controlling the Portainer container."
+msgstr "创建、更新和控制 Portainer 容器时产生的消息。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:192
+msgid "Name conflict"
+msgstr "名称冲突"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:427
+msgid "Name of the Docker container. A container with this name that was not created here is never modified."
+msgstr "Docker 容器的名称。同名但并非由本插件创建的容器不会被改动。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:189
+msgid "Not created"
+msgstr "未创建"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:166
+msgid "Not installed"
+msgstr "未安装"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:172
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:186
+msgid "Not running"
+msgstr "未运行"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:208
+msgid "Not started"
+msgstr "未启动"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:235
+msgid "Open web interface"
+msgstr "打开 Web 界面"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:55
+msgid "Operation failed."
+msgstr "操作失败。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:55
+msgid "Operation failed: %s"
+msgstr "操作失败：%s"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:81
+msgid "Operation log"
+msgstr "操作日志"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:417
+msgid "Optional. When Portainer starts for the first time, the administrator account \"admin\" is created with this password, so the web interface can be used right away. Ignored once an administrator exists; change the password in Portainer afterwards."
+msgstr "可选。Portainer 首次启动时，会使用此密码创建管理员账户“admin”，无需在网页中初始化即可直接登录。管理员账户已存在时此项不再生效，之后请在 Portainer 中修改密码。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:435
+msgid "Path of the Docker daemon socket. It is mounted into the container so that Portainer can manage this Docker host."
+msgstr "Docker 守护进程套接字的路径。它会被挂载到容器中，以便 Portainer 管理本机的 Docker。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:198
+msgid "Paused"
+msgstr "已暂停"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:370
+msgid "Please enter a valid image name."
+msgstr "请输入有效的镜像名称。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:413
+msgid "Please enter a volume name (letters, digits, \"_\", \".\" and \"-\") or an absolute path."
+msgstr "请输入卷名称（字母、数字、“_”、“.”和“-”）或绝对路径。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:439
+msgid "Please enter an absolute path."
+msgstr "请输入绝对路径。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:431
+msgid "Please enter at least 2 characters: letters, digits, \"_\", \".\" and \"-\"."
+msgstr "请输入至少 2 个字符，可使用字母、数字、“_”、“.”和“-”。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:396
+msgid "Port of the tunnel server for Portainer Edge agents (container port 8000). Only needed to manage remote Edge environments, leave empty to disable."
+msgstr "供 Portainer Edge 代理连接的隧道服务端口（容器端口 8000）。仅在管理远程 Edge 环境时需要，留空则禁用。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:374
+msgid "Port on this device for the web interface over HTTP (container port 9000). Leave empty to disable."
+msgstr "本机上通过 HTTP 访问 Web 界面的端口（容器端口 9000）。留空则禁用。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:385
+msgid "Port on this device for the web interface over HTTPS with a self-signed certificate (container port 9443). Leave empty to disable."
+msgstr "本机上通过 HTTPS（自签名证书）访问 Web 界面的端口（容器端口 9443）。留空则禁用。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:210
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:338
+#: applications/luci-app-portainer/root/usr/share/luci/menu.d/luci-app-portainer.json:3
+msgid "Portainer"
+msgstr "Portainer"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:76
+msgid "Portainer Log"
+msgstr "Portainer 日志"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:261
+msgid "Portainer has locked itself because no administrator account was created within 5 minutes after the start. Restart it and create the account in time, or set an initial administrator password below."
+msgstr "Portainer 启动后 5 分钟内未创建管理员账户，已出于安全原因自我锁定。请重启后及时创建账户，或在下方设置初始管理员密码。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:339
+msgid "Portainer is a web interface for managing Docker containers, images, volumes and networks. This page runs Portainer CE as a container on this device and keeps it in line with the settings below."
+msgstr "Portainer 是用于管理 Docker 容器、镜像、卷和网络的 Web 界面。本页面会在本机上以容器方式运行 Portainer CE，并使其与下方设置保持一致。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:252
+msgid "Portainer is waiting for the administrator account. Open the web interface and create it within 5 minutes after the start, otherwise Portainer locks itself for security reasons."
+msgstr "Portainer 正在等待创建管理员账户。请打开 Web 界面，在启动后 5 分钟内完成创建，否则 Portainer 会出于安全原因自我锁定。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:266
+msgid "Portainer keeps exiting and is being restarted by Docker. Check the <a href=\"%s\">container log</a> for the cause."
+msgstr "Portainer 不断退出并被 Docker 自动重启。请查看<a href=\"%s\">容器日志</a>了解原因。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:88
+msgid "Pulling the image…"
+msgstr "正在拉取镜像…"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:86
+msgid "Pulling the image… (%d/%d layers)"
+msgstr "正在拉取镜像…（%d/%d 层）"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:305
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:306
+msgid "Recreate container"
+msgstr "重建容器"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:95
+msgid "Recreating the container…"
+msgstr "正在重建容器…"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:307
+msgid "Remove the Portainer container and create it again from the current settings? Portainer data is kept."
+msgstr "删除 Portainer 容器并按当前设置重新创建吗？Portainer 的数据将会保留。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:108
+msgid "Request failed: %s"
+msgstr "请求失败：%s"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:288
+msgid "Restart"
+msgstr "重启"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:195
+msgid "Restarting"
+msgstr "正在重启"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:358
+msgid "Run Portainer and start it again after a reboot. The image is downloaded on first use, which can take a few minutes."
+msgstr "运行 Portainer，并在系统重启后自动启动。首次使用时需要下载镜像，可能需要几分钟。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:180
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:201
+msgid "Running"
+msgstr "运行中"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:352
+#: applications/luci-app-portainer/root/usr/share/luci/menu.d/luci-app-portainer.json:15
+msgid "Settings"
+msgstr "设置"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:292
+msgid "Start"
+msgstr "启动"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:177
+msgid "Start Docker"
+msgstr "启动 Docker"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:347
+msgid "Status"
+msgstr "状态"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:289
+msgid "Stop"
+msgstr "停止"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:208
+msgid "Stopped"
+msgstr "已停止"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:174
+msgid "The Docker daemon is not running, so Portainer cannot run either."
+msgstr "Docker 守护进程未运行，Portainer 也无法运行。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:49
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:52
+msgid "The Docker daemon is not running."
+msgstr "Docker 守护进程未运行。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:51
+msgid "The Portainer container does not exist."
+msgstr "Portainer 容器不存在。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:52
+msgid "The container does not exist."
+msgstr "容器不存在。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:278
+msgid "The container does not match the saved settings. Check the <a href=\"%s\">log</a> for errors, or recreate the container."
+msgstr "容器与已保存的设置不一致。请查看<a href=\"%s\">日志</a>中的错误信息，或重建容器。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:282
+msgid "The container has not been created yet. Check the <a href=\"%s\">log</a> for errors, or create it now."
+msgstr "容器尚未创建。请查看<a href=\"%s\">日志</a>中的错误信息，或立即创建。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:53
+msgid "The container was not created by this application and is left untouched."
+msgstr "该容器不是由本插件创建的，不会对其进行任何操作。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:96
+msgid "The last 300 lines written by Portainer."
+msgstr "Portainer 输出的最后 300 行。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/log.js:78
+msgid "The logs refresh every 5 seconds."
+msgstr "日志每 5 秒自动刷新一次。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:421
+msgid "The password must be at least 12 characters long."
+msgstr "密码长度至少为 12 个字符。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:411
+msgid "The path must not contain \":\" or \",\"."
+msgstr "路径中不能包含“:”或“,”。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:68
+msgid "This port is already used by another setting."
+msgstr "该端口已被其他设置占用。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:255
+msgid "Time left: %s."
+msgstr "剩余时间：%s。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:160
+msgid "Unable to query the status: %s"
+msgstr "无法查询状态：%s"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:205
+msgid "Up %s"
+msgstr "已运行 %s"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:299
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:300
+msgid "Update image"
+msgstr "更新镜像"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:93
+msgid "Updating Portainer…"
+msgstr "正在更新 Portainer…"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:82
+msgid "Waiting for the Docker daemon…"
+msgstr "正在等待 Docker 守护进程…"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:223
+msgid "Web interface"
+msgstr "Web 界面"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:402
+msgid "Where Portainer keeps its database: the name of a Docker volume, or the absolute path of a directory on this device. Existing data is not moved when this is changed."
+msgstr "Portainer 数据库的存放位置：Docker 卷名称，或本机上某个目录的绝对路径。修改此项不会迁移已有数据。"
+
+#: applications/luci-app-portainer/htdocs/luci-static/resources/view/portainer/config.js:404
+msgid "directory on this device"
+msgstr "本机目录"

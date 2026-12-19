@@ -1,0 +1,31 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+#
+# rpcd plugin for luci-app-portainer, the work is done by portainerctl.
+
+PORTAINERCTL=/usr/sbin/portainerctl
+
+case "$1" in
+list)
+	echo '{ "status": {}, "log": {}, "action": { "name": "str" } }'
+	;;
+call)
+	case "$2" in
+	status | log)
+		exec "$PORTAINERCTL" "$2"
+		;;
+	action)
+		. /usr/share/libubox/jshn.sh
+		name=''
+		read -r input
+		[ -n "$input" ] || input='{}'
+		json_load "$input"
+		json_get_var name name
+		exec "$PORTAINERCTL" action "$name"
+		;;
+	*)
+		echo '{ "error": "invalid" }'
+		;;
+	esac
+	;;
+esac

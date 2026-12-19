@@ -1,0 +1,46 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: OpenWrt ${{ matrix.release }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # opkg (.ipk)
+          - release: 24.10.8
+            branch: openwrt-24.10
+          # apk (.apk)
+          - release: 25.12.6
+            branch: openwrt-25.12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build packages
+        run: |
+          mkdir -p out
+          chmod 777 out
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src:ro" \
+            -v "$GITHUB_WORKSPACE/out:/out" \
+            "openwrt/sdk:x86-64-${{ matrix.release }}" \
+            sh /src/.github/scripts/sdk-build.sh "${{ matrix.branch }}" "v${{ matrix.release }}"
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: luci-app-portainer-openwrt-${{ matrix.release }}
+          path: out/
+          if-no-files-found: error

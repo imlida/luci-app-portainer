@@ -1,0 +1,31 @@
+{
+	"admin/services/portainer": {
+		"title": "Portainer",
+		"order": 60,
+		"action": {
+			"type": "firstchild"
+		},
+		"depends": {
+			"acl": [ "luci-app-portainer" ],
+			"uci": { "portainer": true }
+		}
+	},
+
+	"admin/services/portainer/config": {
+		"title": "Settings",
+		"order": 10,
+		"action": {
+			"type": "view",
+			"path": "portainer/config"
+		}
+	},
+
+	"admin/services/portainer/log": {
+		"title": "Log",
+		"order": 20,
+		"action": {
+			"type": "view",
+			"path": "portainer/log"
+		}
+	}
+}

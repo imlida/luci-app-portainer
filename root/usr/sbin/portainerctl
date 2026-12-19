@@ -1,0 +1,894 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+#
+# portainerctl - deploy and manage the Portainer container for luci-app-portainer
+#
+# The container is labelled so that only containers created by this script are
+# ever modified or removed. Portainer data lives in the volume or directory set
+# by the "data" option and is never deleted.
+
+. /lib/functions.sh
+. /usr/share/libubox/jshn.sh
+
+CONFIG=portainer
+SECTION=main
+
+RUN_DIR=/var/run/portainer
+LOG_FILE=/var/log/portainer.log
+PULL_LOG=$RUN_DIR/pull.log
+TASK_FILE=$RUN_DIR/task
+PROBE_CACHE=$RUN_DIR/probe
+LOCK_FILE=/var/lock/portainer.lock
+LOG_MAX_SIZE=131072
+
+# The initial administrator password is copied into the container instead of
+# being bind mounted, so that no copy of it is kept outside of the container
+# and UCI, and so that it works no matter where dockerd keeps its files.
+SECRET_TMP=$RUN_DIR/admin_password
+SECRET_PATH=/portainer_admin_password
+
+LABEL_MANAGED=luci.portainer.managed
+LABEL_CONFIG=luci.portainer.config
+
+DEFAULT_IMAGE=portainer/portainer-ce:lts
+DEFAULT_NAME=portainer
+DEFAULT_DATA=portainer_data
+DEFAULT_SOCK=/var/run/docker.sock
+
+# Portainer refuses to create the first administrator this long after start.
+INIT_TIMEOUT=300
+# How long "apply" waits for dockerd, e.g. while the system is booting.
+DOCKER_WAIT=300
+
+SELF=$(readlink -f "$0" 2>/dev/null)
+[ -n "$SELF" ] || SELF=$0
+
+TASK=
+OWN_TASK=0
+CHILD=
+FORCE_RECREATE=0
+
+# ---------------------------------------------------------------------------
+# helpers
+
+log() {
+	local line
+
+	line="$(date '+%Y-%m-%d %H:%M:%S') $*"
+	mkdir -p "${LOG_FILE%/*}"
+	echo "$line" >>"$LOG_FILE"
+	logger -t portainer "$*"
+	[ -t 2 ] && echo "$line" >&2
+	return 0
+}
+
+rotate_log() {
+	local size
+
+	[ -f "$LOG_FILE" ] || return 0
+	size=$(($(wc -c <"$LOG_FILE")))
+	[ "$size" -gt "$LOG_MAX_SIZE" ] || return 0
+	tail -n 400 "$LOG_FILE" >"$LOG_FILE.tmp" && mv "$LOG_FILE.tmp" "$LOG_FILE"
+}
+
+shell_quote() {
+	case "$1" in
+	*\'*) printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")" ;;
+	*) printf "'%s'" "$1" ;;
+	esac
+}
+
+add_opt() {
+	local arg
+
+	for arg in "$@"; do
+		OPTS="$OPTS $(shell_quote "$arg")"
+	done
+}
+
+add_cmd() {
+	local arg
+
+	for arg in "$@"; do
+		CMD="$CMD $(shell_quote "$arg")"
+	done
+}
+
+# Start a detached copy of this script. The lock descriptor is not passed on.
+spawn() {
+	"$SELF" "$@" </dev/null >/dev/null 2>&1 9>&- &
+}
+
+# Run a long command in the background and wait for it, so that signals sent
+# to this script are handled right away. An interrupted pull keeps running on
+# its own and is picked up again by dockerd when the image is pulled next.
+run_wait() {
+	local rc
+
+	"$@" 9>&- &
+	CHILD=$!
+	wait "$CHILD"
+	rc=$?
+	CHILD=
+	return "$rc"
+}
+
+lock() {
+	mkdir -p "${LOCK_FILE%/*}"
+	exec 9>"$LOCK_FILE"
+	if [ "$1" = "wait" ]; then
+		flock 9
+	else
+		flock -n 9
+	fi
+}
+
+unlock() {
+	exec 9>&-
+}
+
+is_locked() {
+	mkdir -p "${LOCK_FILE%/*}"
+	if (exec 9>"$LOCK_FILE" && flock -n 9); then
+		return 1
+	fi
+	return 0
+}
+
+set_task() {
+	TASK=$1
+	OWN_TASK=1
+	mkdir -p "$RUN_DIR"
+	echo "$$ $1 run" >"$TASK_FILE"
+}
+
+set_phase() {
+	[ "$OWN_TASK" = 1 ] && echo "$$ $TASK $1" >"$TASK_FILE"
+	return 0
+}
+
+read_task() {
+	TASK_PID=
+	TASK_NAME=
+	TASK_PHASE=
+	[ -f "$TASK_FILE" ] || return 1
+	read -r TASK_PID TASK_NAME TASK_PHASE <"$TASK_FILE"
+	if [ -n "$TASK_PID" ] && kill -0 "$TASK_PID" 2>/dev/null; then
+		return 0
+	fi
+	TASK_PID=
+	TASK_NAME=
+	TASK_PHASE=
+	return 1
+}
+
+on_exit() {
+	if [ "$OWN_TASK" = 1 ]; then
+		rm -f "$SECRET_TMP"
+		if [ -f "$PULL_LOG" ]; then
+			cat "$PULL_LOG" >>"$LOG_FILE"
+			rm -f "$PULL_LOG"
+		fi
+		rm -f "$TASK_FILE"
+	fi
+}
+
+on_signal() {
+	[ "$OWN_TASK" = 1 ] && log "Operation '$TASK' interrupted"
+	exit 143
+}
+
+# ---------------------------------------------------------------------------
+# configuration
+
+load_config() {
+	config_load "$CONFIG"
+	config_get_bool ENABLED "$SECTION" enabled 0
+	config_get IMAGE "$SECTION" image "$DEFAULT_IMAGE"
+	config_get NAME "$SECTION" container_name "$DEFAULT_NAME"
+	config_get HTTP_PORT "$SECTION" http_port
+	config_get HTTPS_PORT "$SECTION" https_port
+	config_get EDGE_PORT "$SECTION" edge_port
+	config_get DATA "$SECTION" data "$DEFAULT_DATA"
+	config_get SOCK "$SECTION" docker_sock "$DEFAULT_SOCK"
+	config_get ADMIN_PASSWORD "$SECTION" admin_password
+	export DOCKER_HOST="unix://$SOCK"
+}
+
+valid_port() {
+	case "$1" in
+	'' | *[!0-9]*) return 1 ;;
+	esac
+	[ "$1" -ge 1 ] && [ "$1" -le 65535 ]
+}
+
+# Docker container and volume names: [a-zA-Z0-9][a-zA-Z0-9_.-]+
+valid_name() {
+	case "$1" in
+	[a-zA-Z0-9]?*) ;;
+	*) return 1 ;;
+	esac
+	case "$1" in
+	*[!a-zA-Z0-9_.-]*) return 1 ;;
+	esac
+	return 0
+}
+
+validate_config() {
+	local port
+
+	for port in "$HTTP_PORT" "$HTTPS_PORT" "$EDGE_PORT"; do
+		if [ -n "$port" ] && ! valid_port "$port"; then
+			ERROR="invalid port '$port'"
+			return 1
+		fi
+	done
+	if [ -z "$HTTP_PORT$HTTPS_PORT" ]; then
+		ERROR="neither the HTTP nor the HTTPS port is set"
+		return 1
+	fi
+	if { [ -n "$HTTP_PORT" ] && { [ "$HTTP_PORT" = "$HTTPS_PORT" ] || [ "$HTTP_PORT" = "$EDGE_PORT" ]; }; } ||
+		{ [ -n "$HTTPS_PORT" ] && [ "$HTTPS_PORT" = "$EDGE_PORT" ]; }; then
+		ERROR="the same port is used more than once"
+		return 1
+	fi
+	if ! valid_name "$NAME"; then
+		ERROR="invalid container name '$NAME'"
+		return 1
+	fi
+	case "$DATA" in
+	/*:* | /*,*)
+		ERROR="invalid data path '$DATA'"
+		return 1
+		;;
+	/*) ;;
+	*)
+		if ! valid_name "$DATA"; then
+			ERROR="invalid volume name '$DATA'"
+			return 1
+		fi
+		;;
+	esac
+	case "$SOCK" in
+	/*:* | [!/]* | '')
+		ERROR="invalid Docker socket '$SOCK'"
+		return 1
+		;;
+	esac
+	case "$IMAGE" in
+	'' | *' '* | *'	'*)
+		ERROR="invalid image '$IMAGE'"
+		return 1
+		;;
+	esac
+	return 0
+}
+
+# Build the "docker run" options (OPTS) and the image plus Portainer arguments
+# (CMD) as quoted strings, and a hash of both to detect configuration changes.
+build_spec() {
+	OPTS=
+	CMD=
+	add_opt --name "$NAME" --restart unless-stopped \
+		--log-driver json-file --log-opt max-size=1m --log-opt max-file=2 \
+		--label "$LABEL_MANAGED=true" \
+		-v "$SOCK:/var/run/docker.sock" -v "$DATA:/data"
+	if [ -n "$HTTP_PORT" ]; then
+		add_opt -p "$HTTP_PORT:9000"
+	fi
+	if [ -n "$HTTPS_PORT" ]; then
+		add_opt -p "$HTTPS_PORT:9443"
+	fi
+	if [ -n "$EDGE_PORT" ]; then
+		add_opt -p "$EDGE_PORT:8000"
+	fi
+	add_cmd "$IMAGE"
+	if [ -n "$ADMIN_PASSWORD" ]; then
+		add_cmd --admin-password-file "$SECRET_PATH"
+	fi
+	config_list_foreach "$SECTION" extra_arg add_cmd
+	SPEC_HASH=$(printf '%s\n%s\n%s\n' "$OPTS" "$CMD" \
+		"$(printf '%s' "$ADMIN_PASSWORD" | md5sum)" | md5sum | cut -d' ' -f1)
+}
+
+# Copy the initial administrator password into the (not yet started) container.
+copy_secret() {
+	local rc
+
+	mkdir -p "$RUN_DIR"
+	(umask 077 && printf '%s' "$ADMIN_PASSWORD" >"$SECRET_TMP")
+	docker cp "$SECRET_TMP" "$NAME:$SECRET_PATH" >/dev/null 2>>"$LOG_FILE"
+	rc=$?
+	rm -f "$SECRET_TMP"
+	return "$rc"
+}
+
+# ---------------------------------------------------------------------------
+# docker
+
+have_docker() {
+	command -v docker >/dev/null 2>&1
+}
+
+docker_alive() {
+	docker version -f '{{.Server.Version}}' >/dev/null 2>&1
+}
+
+docker_ready() {
+	have_docker && docker_alive
+}
+
+wait_docker() {
+	local waited=0
+
+	docker_alive && return 0
+	set_phase wait
+	log "Waiting for the Docker daemon ..."
+	while [ "$waited" -lt "$DOCKER_WAIT" ]; do
+		sleep 2
+		waited=$((waited + 2))
+		if docker_alive; then
+			set_phase run
+			return 0
+		fi
+	done
+	log "The Docker daemon is not available, giving up"
+	return 1
+}
+
+image_id() {
+	docker image inspect -f '{{.Id}}' "$1" 2>/dev/null
+}
+
+# Set the C_* variables from the container named $NAME.
+inspect_container() {
+	local out binding
+
+	C_MANAGED='' C_HASH='' C_IMAGE_ID='' C_RUNNING='' C_STATUS='' C_STARTED=''
+	C_EXIT='' C_IMAGE='' C_PORTS='' C_IPS='' C_IP='' C_ERROR='' C_HTTP=''
+	C_HTTPS='' C_EDGE=''
+	out=$(docker inspect --type container -f "\
+{{index .Config.Labels \"$LABEL_MANAGED\"}}|\
+{{index .Config.Labels \"$LABEL_CONFIG\"}}|\
+{{.Image}}|{{.State.Running}}|{{.State.Status}}|{{.State.StartedAt}}|\
+{{.State.ExitCode}}|{{.Config.Image}}|\
+{{range \$p, \$b := .HostConfig.PortBindings}}{{\$p}}={{range \$b}}{{.HostPort}}{{end}} {{end}}|\
+{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}|\
+{{.State.Error}}" "$NAME" 2>/dev/null) || return 1
+	IFS='|' read -r C_MANAGED C_HASH C_IMAGE_ID C_RUNNING C_STATUS C_STARTED \
+		C_EXIT C_IMAGE C_PORTS C_IPS C_ERROR <<-EOF
+		$out
+	EOF
+	for binding in $C_PORTS; do
+		case "$binding" in
+		9000/tcp=*) C_HTTP=${binding#*=} ;;
+		9443/tcp=*) C_HTTPS=${binding#*=} ;;
+		8000/tcp=*) C_EDGE=${binding#*=} ;;
+		esac
+	done
+	for binding in $C_IPS; do
+		C_IP=$binding
+		break
+	done
+	return 0
+}
+
+stop_managed() {
+	local ids
+
+	ids=$(docker ps -q --filter "label=$LABEL_MANAGED=true" 2>/dev/null)
+	[ -n "$ids" ] || return 0
+	log "Stopping Portainer"
+	# shellcheck disable=SC2086
+	docker stop $ids >/dev/null 2>>"$LOG_FILE"
+}
+
+# Remove containers created by us under a different (old) name.
+remove_stale() {
+	docker ps -a --filter "label=$LABEL_MANAGED=true" --format '{{.ID}} {{.Names}}' 2>/dev/null |
+		while read -r id cname; do
+			[ "$cname" = "$NAME" ] && continue
+			log "Removing old container $cname"
+			docker rm -f "$id" >/dev/null 2>>"$LOG_FILE"
+		done
+}
+
+pull_image() {
+	local rc
+
+	set_phase pull
+	log "Pulling image $IMAGE ..."
+	mkdir -p "$RUN_DIR"
+	rm -f "$PULL_LOG"
+	run_wait docker pull "$IMAGE" >"$PULL_LOG" 2>&1
+	rc=$?
+	cat "$PULL_LOG" >>"$LOG_FILE"
+	rm -f "$PULL_LOG"
+	set_phase run
+	if [ "$rc" -ne 0 ]; then
+		log "Failed to pull image $IMAGE"
+		return 1
+	fi
+	log "Image $IMAGE is ready"
+	return 0
+}
+
+create_container() {
+	log "Creating container $NAME from $IMAGE"
+	if ! eval "docker create $OPTS --label \"\$LABEL_CONFIG=\$SPEC_HASH\" $CMD" >/dev/null 2>>"$LOG_FILE"; then
+		log "Failed to create container $NAME"
+		return 1
+	fi
+	if [ -n "$ADMIN_PASSWORD" ] && ! copy_secret; then
+		log "Failed to copy the administrator password into container $NAME"
+		docker rm -f "$NAME" >/dev/null 2>&1
+		return 1
+	fi
+	if docker start "$NAME" >/dev/null 2>>"$LOG_FILE"; then
+		log "Portainer has been started"
+		return 0
+	fi
+	log "Failed to start container $NAME"
+	return 1
+}
+
+# Make the container match the configuration. Expects the configuration to
+# be loaded and the lock to be held. $1 = "wait" to wait for dockerd.
+# With FORCE_RECREATE=1 the container is recreated even if it is up to date.
+reconcile() {
+	local id
+
+	if ! have_docker; then
+		log "The docker command is not installed"
+		return 1
+	fi
+
+	if [ "$ENABLED" != 1 ]; then
+		docker_alive && stop_managed
+		return 0
+	fi
+
+	if ! validate_config; then
+		log "Invalid configuration: $ERROR"
+		return 1
+	fi
+
+	if [ "$1" = "wait" ]; then
+		wait_docker || return 1
+	elif ! docker_alive; then
+		log "The Docker daemon is not running"
+		return 1
+	fi
+
+	# Nothing is changed before these checks pass and the image is available,
+	# so a running Portainer is kept if the new settings cannot be applied.
+	if inspect_container && [ "$C_MANAGED" != "true" ]; then
+		log "A container named '$NAME' exists but was not created by luci-app-portainer;" \
+			"remove it or choose another container name"
+		return 1
+	fi
+
+	if [ -z "$(image_id "$IMAGE")" ]; then
+		pull_image || return 1
+	fi
+	id=$(image_id "$IMAGE")
+	build_spec
+
+	remove_stale
+
+	if inspect_container; then
+		if [ "$FORCE_RECREATE" = 1 ]; then
+			log "Recreating container $NAME"
+		elif [ "$C_HASH" = "$SPEC_HASH" ] && [ "$C_IMAGE_ID" = "$id" ]; then
+			[ "$C_RUNNING" = "true" ] && return 0
+			log "Starting container $NAME"
+			docker start "$NAME" >/dev/null 2>>"$LOG_FILE" && return 0
+			log "Failed to start container $NAME"
+			return 1
+		else
+			log "Settings or image changed, recreating container $NAME"
+		fi
+		if ! docker rm -f "$NAME" >/dev/null 2>>"$LOG_FILE"; then
+			log "Failed to remove container $NAME"
+			return 1
+		fi
+	fi
+
+	create_container
+}
+
+# ---------------------------------------------------------------------------
+# long running operations, they write their progress to the operation log
+
+cmd_apply() {
+	lock wait
+	set_task apply
+	rotate_log
+	load_config
+	reconcile wait
+}
+
+cmd_upgrade() {
+	local old_id new_id
+
+	if ! lock nowait; then
+		log "Another operation is in progress"
+		return 1
+	fi
+	set_task upgrade
+	rotate_log
+	load_config
+	if ! validate_config; then
+		log "Invalid configuration: $ERROR"
+		return 1
+	fi
+	if ! docker_ready; then
+		log "The Docker daemon is not running"
+		return 1
+	fi
+	old_id=$(image_id "$IMAGE")
+	pull_image || return 1
+	new_id=$(image_id "$IMAGE")
+	[ "$old_id" = "$new_id" ] && log "Image $IMAGE was already up to date"
+	if [ "$ENABLED" = 1 ]; then
+		reconcile || return 1
+	fi
+	if [ -n "$old_id" ] && [ "$old_id" != "$new_id" ] &&
+		docker rmi "$old_id" >/dev/null 2>&1; then
+		log "Removed the old image $(echo "${old_id#sha256:}" | cut -c1-12)"
+	fi
+	return 0
+}
+
+cmd_recreate() {
+	if ! lock nowait; then
+		log "Another operation is in progress"
+		return 1
+	fi
+	set_task recreate
+	rotate_log
+	load_config
+	if [ "$ENABLED" != 1 ]; then
+		log "Portainer is disabled"
+		return 1
+	fi
+	FORCE_RECREATE=1
+	reconcile
+}
+
+# ---------------------------------------------------------------------------
+# short operations, the docker error output is returned in $RESULT
+
+simple_op() {
+	RESULT=
+	if ! docker_ready; then
+		RESULT="docker_not_running"
+		return 1
+	fi
+	if ! inspect_container; then
+		RESULT="no_container"
+		return 1
+	fi
+	if [ "$C_MANAGED" != "true" ]; then
+		RESULT="unmanaged"
+		return 1
+	fi
+	case "$1" in
+	start) log "Starting container $NAME" ;;
+	stop) log "Stopping container $NAME" ;;
+	restart) log "Restarting container $NAME" ;;
+	esac
+	RESULT=$(docker "$1" "$NAME" 2>&1) && return 0
+	log "Failed to $1 container $NAME: $RESULT"
+	return 1
+}
+
+cmd_stop() {
+	load_config
+	docker_ready || return 0
+	stop_managed
+}
+
+cmd_simple() {
+	load_config
+	if ! lock nowait; then
+		echo "Another operation is in progress" >&2
+		return 1
+	fi
+	simple_op "$1" && return 0
+	if [ "$1" = "start" ] && [ "$RESULT" = "no_container" ]; then
+		if [ "$ENABLED" != 1 ]; then
+			echo "Portainer is disabled in /etc/config/portainer" >&2
+			return 1
+		fi
+		unlock
+		cmd_apply
+		return
+	fi
+	echo "Error: $RESULT" >&2
+	return 1
+}
+
+# ---------------------------------------------------------------------------
+# status for LuCI
+
+iso_to_epoch() {
+	local t=${1%%.*}
+
+	t=${t%Z}
+	date -u -d "$(echo "$t" | tr 'T' ' ')" +%s 2>/dev/null
+}
+
+http_get() {
+	if command -v uclient-fetch >/dev/null 2>&1; then
+		uclient-fetch -q -T 3 -O - "$1" 2>/dev/null
+	else
+		wget -q -T 3 -t 1 -O - "$1" 2>/dev/null
+	fi
+}
+
+# Print the HTTP status code of a GET request, nothing if it failed.
+http_status() {
+	local out rc code
+
+	if command -v uclient-fetch >/dev/null 2>&1; then
+		out=$(uclient-fetch -T 3 -O /dev/null "$1" 2>&1)
+		rc=$?
+		case "$out" in
+		*"HTTP error "[0-9]*)
+			code=${out##*HTTP error }
+			echo "${code%%[!0-9]*}"
+			;;
+		# uclient-fetch fails on bodyless "204 No Content" responses
+		*"reset prematurely"*) echo 204 ;;
+		*) [ "$rc" = 0 ] && echo 200 ;;
+		esac
+	else
+		wget -S -T 3 -t 1 -O /dev/null "$1" 2>&1 |
+			sed -n 's/^ *HTTP\/[0-9.]* \([0-9][0-9][0-9]\).*/\1/p' | tail -n 1
+	fi
+}
+
+# Ask the running Portainer for its version and whether the administrator
+# account has been created. Sets P_VERSION and P_INIT (done, pending or
+# timeout). Final answers are cached until the container restarts.
+probe_portainer() {
+	local key cache_key cache_version cache_init base
+
+	P_VERSION=
+	P_INIT=
+	[ -n "$C_IP" ] || return 1
+	key="$C_IMAGE_ID@$C_STARTED"
+	if [ -f "$PROBE_CACHE" ]; then
+		IFS='|' read -r cache_key cache_version cache_init <"$PROBE_CACHE"
+		if [ "$cache_key" = "$key" ]; then
+			P_VERSION=$cache_version
+			P_INIT=$cache_init
+			return 0
+		fi
+	fi
+
+	base="http://$C_IP:9000/api"
+	P_VERSION=$(http_get "$base/system/status" | jsonfilter -e '@.Version' 2>/dev/null)
+	[ -n "$P_VERSION" ] ||
+		P_VERSION=$(http_get "$base/status" | jsonfilter -e '@.Version' 2>/dev/null)
+
+	# 204: an administrator exists, 404: not yet, 303: Portainer locked itself
+	case "$(http_status "$base/users/admin/check")" in
+	2??) P_INIT='done' ;;
+	303) P_INIT='timeout' ;;
+	404) P_INIT='pending' ;;
+	esac
+	if [ "$P_INIT" != "done" ] && [ "${C_UPTIME:-0}" -ge "$INIT_TIMEOUT" ] &&
+		docker logs --since "$C_STARTED" "$NAME" 2>&1 | grep -qi 'timed out for security'; then
+		P_INIT='timeout'
+	fi
+
+	case "$P_INIT" in
+	done | timeout)
+		mkdir -p "$RUN_DIR"
+		echo "$key|$P_VERSION|$P_INIT" >"$PROBE_CACHE"
+		;;
+	esac
+	[ -n "$P_VERSION$P_INIT" ]
+}
+
+count_layers() {
+	grep -e "$1" -e 'Already exists' "$PULL_LOG" | cut -d: -f1 | sort -u | wc -l
+}
+
+pull_progress() {
+	[ -f "$PULL_LOG" ] || return 0
+	json_add_int layers_total "$(count_layers 'Pulling fs layer')"
+	json_add_int layers_done "$(count_layers 'Pull complete')"
+}
+
+cmd_status() {
+	local now ver started
+
+	load_config
+	now=$(date +%s)
+	json_init
+	json_add_int now "$now"
+	json_add_boolean enabled "$ENABLED"
+	json_add_string name "$NAME"
+	json_add_string image "$IMAGE"
+
+	if read_task; then
+		json_add_object task
+		json_add_string action "$TASK_NAME"
+		json_add_string phase "$TASK_PHASE"
+		json_add_string message "$(sed -n '$s/^[0-9-]* [0-9:]* //p' "$LOG_FILE" 2>/dev/null)"
+		[ "$TASK_PHASE" = "pull" ] && pull_progress
+		json_close_object
+	fi
+
+	if ! have_docker; then
+		json_add_boolean docker_installed 0
+		json_dump
+		return 0
+	fi
+	json_add_boolean docker_installed 1
+
+	ver=$(docker version -f '{{.Server.Version}}' 2>/dev/null)
+	if [ -z "$ver" ]; then
+		json_add_boolean docker_running 0
+		[ -x /etc/init.d/dockerd ] && json_add_boolean dockerd_service 1
+		json_dump
+		return 0
+	fi
+	json_add_boolean docker_running 1
+	json_add_string docker_version "$ver"
+
+	if inspect_container; then
+		json_add_object container
+		json_add_boolean managed "$([ "$C_MANAGED" = "true" ] && echo 1 || echo 0)"
+		json_add_string status "$C_STATUS"
+		json_add_boolean running "$([ "$C_RUNNING" = "true" ] && echo 1 || echo 0)"
+		json_add_string image "$C_IMAGE"
+		json_add_string http_port "$C_HTTP"
+		json_add_string https_port "$C_HTTPS"
+		json_add_string edge_port "$C_EDGE"
+		json_add_int exit_code "${C_EXIT:-0}"
+		json_add_string error "$C_ERROR"
+		if [ "$C_RUNNING" = "true" ]; then
+			started=$(iso_to_epoch "$C_STARTED")
+			if [ -n "$started" ]; then
+				C_UPTIME=$((now - started))
+				json_add_int uptime "$C_UPTIME"
+			fi
+			if probe_portainer; then
+				[ -n "$P_VERSION" ] && json_add_string version "$P_VERSION"
+				[ -n "$P_INIT" ] && json_add_string init "$P_INIT"
+			fi
+		fi
+		if [ "$C_MANAGED" = "true" ] && [ "$ENABLED" = 1 ] && validate_config; then
+			build_spec
+			[ "$C_HASH" != "$SPEC_HASH" ] && json_add_boolean outdated 1
+		fi
+		json_close_object
+	fi
+
+	json_dump
+}
+
+# Portainer colours its log, drop the terminal escape sequences
+strip_ansi() {
+	sed "s/$(printf '\033')\[[0-9;]*[A-Za-z]//g"
+}
+
+cmd_log() {
+	local text
+
+	load_config
+	json_init
+	text=$(tail -n 500 "$LOG_FILE" 2>/dev/null)
+	if [ -f "$PULL_LOG" ]; then
+		text="$text
+$(tail -n 100 "$PULL_LOG")"
+	fi
+	json_add_string task "$(printf '%s\n' "$text" | tail -c 60000)"
+	if docker_ready; then
+		json_add_boolean docker_running 1
+		inspect_container &&
+			json_add_string container "$(docker logs --tail 300 "$NAME" 2>&1 | strip_ansi | tail -c 60000)"
+	else
+		json_add_boolean docker_running 0
+	fi
+	json_dump
+}
+
+# Entry point for the rpcd plugin. Quick operations run synchronously, long
+# ones are started in the background and report through the operation log.
+cmd_action() {
+	json_init
+	case "$1" in
+	start | stop | restart)
+		load_config
+		if ! lock nowait; then
+			json_add_string error "busy"
+		elif simple_op "$1"; then
+			json_add_string result "ok"
+		elif [ "$1" = "start" ] && [ "$RESULT" = "no_container" ] && [ "$ENABLED" = 1 ]; then
+			spawn apply
+			json_add_string result "started"
+		else
+			case "$RESULT" in
+			docker_not_running | no_container | unmanaged)
+				json_add_string error "$RESULT"
+				;;
+			*)
+				json_add_string error "failed"
+				json_add_string message "$RESULT"
+				;;
+			esac
+		fi
+		;;
+	apply | upgrade | recreate)
+		if is_locked; then
+			json_add_string error "busy"
+		else
+			spawn "$1"
+			json_add_string result "started"
+		fi
+		;;
+	start_docker)
+		if [ -x /etc/init.d/dockerd ]; then
+			/etc/init.d/dockerd enabled || /etc/init.d/dockerd enable >/dev/null 2>&1
+			/etc/init.d/dockerd start >/dev/null 2>&1
+			# bring Portainer up as soon as the daemon is ready
+			load_config
+			[ "$ENABLED" = 1 ] && ! is_locked && spawn apply
+			json_add_string result "ok"
+		else
+			json_add_string error "failed"
+			json_add_string message "/etc/init.d/dockerd not found"
+		fi
+		;;
+	clear_log)
+		mkdir -p "${LOG_FILE%/*}"
+		: >"$LOG_FILE"
+		json_add_string result "ok"
+		;;
+	*)
+		json_add_string error "invalid"
+		;;
+	esac
+	json_dump
+}
+
+usage() {
+	cat <<-EOF
+		Usage: ${0##*/} <command>
+
+		Commands:
+		  apply      bring the container in line with /etc/config/portainer
+		  start      start the container (create it if needed)
+		  stop       stop the container
+		  restart    restart the container
+		  upgrade    pull the image again and recreate the container if it changed
+		  recreate   remove and recreate the container, Portainer data is kept
+		  status     print the current state as JSON
+		  log        print the operation log and the container log as JSON
+
+		The operation log is written to $LOG_FILE.
+	EOF
+}
+
+trap on_exit EXIT
+trap on_signal INT TERM
+
+case "$1" in
+apply) cmd_apply ;;
+upgrade) cmd_upgrade ;;
+recreate) cmd_recreate ;;
+start | restart) cmd_simple "$1" ;;
+stop) cmd_stop ;;
+status) cmd_status ;;
+log) cmd_log ;;
+action) cmd_action "$2" ;;
+*)
+	usage
+	exit 1
+	;;
+esac
