@@ -49,9 +49,23 @@ make package/luci-app-portainer/compile NO_DEPS=1 V=s
 - `luci-app-portainer`：插件本体（与架构无关）
 - `luci-i18n-portainer-zh-cn`：简体中文翻译
 
-仓库自带 GitHub Actions 工作流（`.github/workflows/build.yml`），推送后会用 OpenWrt 24.10（`.ipk`）和 25.12（`.apk`）的 SDK 自动编译，产物在 Actions 页面的 Artifacts 中下载。
+仓库自带 GitHub Actions 工作流（`.github/workflows/build.yml`），推送后会用 OpenWrt 24.10（`.ipk`）和 25.12（`.apk`）的 SDK 自动编译，产物在 Actions 页面的 Artifacts 中下载（保留 90 天）。
+
+### 发布新版本
+
+1. 修改 `Makefile` 中的 `PKG_VERSION`（例如 `1.0.1`），提交并推送
+2. 打上对应的版本 tag 并推送：
+
+   ```sh
+   git tag v1.0.1
+   git push origin v1.0.1
+   ```
+
+两个版本都编译成功后，工作流会自动创建 GitHub Release，附上安装包和 `sha256sums.txt`。tag 必须与 `PKG_VERSION` 一致（也可以带上 `PKG_RELEASE`，如 `v1.0.1-r2`），否则编译会报错终止。
 
 ## 安装
+
+从 [Releases](https://github.com/imlida/luci-app-portainer/releases) 下载与系统对应的安装包（或按上文自行编译），复制到路由器后安装：
 
 ```sh
 # OpenWrt 24.10 及更早版本（opkg）
